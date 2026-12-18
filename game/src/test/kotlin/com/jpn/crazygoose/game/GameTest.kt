@@ -218,8 +218,52 @@ class GameTest {
         val picker = ExercisePicker(ExerciseLibrary.base, setOf(Equipment.BALLON), Random(3))
         val candidates = picker.candidates(AgeGroup.AGE_3_5)
         assertTrue(candidates.isNotEmpty())
-        assertTrue(candidates.all { it.equipment in setOf(Equipment.AUCUN, Equipment.BALLON) })
-        assertTrue(candidates.all { it.minAge == AgeGroup.AGE_3_5 })
+        assertTrue(candidates.all { setOf(Equipment.BALLON).containsAll(it.equipment) })
+        assertTrue(candidates.all { it.minAge == AgeGroup.AGE_3_5 && Mode.SOLO in it.modes })
+    }
+
+    @Test
+    fun libraryIdsAreUniqueAndEveryCellTypeHasAPool() {
+        val all = ExerciseLibrary.base
+        assertEquals(all.size, all.distinctBy { it.id }.size)
+        assertEquals(77, all.size)
+        Mode.entries.forEach { mode -> assertTrue(all.any { mode in it.modes && it.equipment.isEmpty() }) }
+    }
+
+    @Test
+    fun duelCellDrawsADuelGame() {
+        val game = gameOn(board(3 to CellType.DUEL), players = listOf(alice, bob, chloe))
+        game.roll(3)
+        assertTrue(Mode.DUEL in (game.phase as Phase.Duel).exercise.modes)
+    }
+
+    @Test
+    fun collectiveGamesRespectPlayerCountEquipmentAndAge() {
+        val picker = ExercisePicker(ExerciseLibrary.base, setOf(Equipment.BALLON, Equipment.FOULARD), Random(5))
+        val candidates = picker.candidates(AgeGroup.AGE_3_5, Mode.COLLECTIF, players = 3)
+        assertTrue(candidates.isNotEmpty())
+        assertTrue(candidates.all { Mode.COLLECTIF in it.modes && it.minPlayers <= 3 && it.minAge == AgeGroup.AGE_3_5 })
+        assertTrue(candidates.all { setOf(Equipment.BALLON, Equipment.FOULARD).containsAll(it.equipment) })
+    }
+
+    @Test
+    fun withoutAMatchingGameTheDuelFallsBackOnSoloExercises() {
+        val soloOnly = ExerciseLibrary.exercises
+        val picker = ExercisePicker(soloOnly, emptySet(), Random(1))
+        assertTrue(picker.candidates(AgeGroup.ADULTE, Mode.DUEL, 2).all { Mode.SOLO in it.modes })
+    }
+
+    @Test
+    fun aCollectiveGameCreditsItsOwnDuration() {
+        val tag = ExerciseLibrary.games.first { it.id == "cache-cache" }
+        val game = Game.resume(
+            GameSnapshot(Board(board(5 to CellType.DEFI_COLLECTIF)), listOf(alice, bob, chloe), GameSettings(),
+                listOf(0, 0, 0), listOf(false, false, false), 0, List(3) { PlayerStats() }),
+            Random(1), pool = listOf(tag),
+        )
+        game.roll(5)
+        game.exerciseDone()
+        assertEquals(300, game.stats(1).activeSeconds)
     }
 
     @Test

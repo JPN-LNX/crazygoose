@@ -119,7 +119,7 @@ class Store(context: Context) {
         players = o.getJSONArray("players").objects().map(::playerFrom),
         settings = GameSettings(
             length = GameLength.valueOf(o.getString("length")),
-            equipment = o.getJSONArray("equipment").strings().map(Equipment::valueOf).toSet(),
+            equipment = o.getJSONArray("equipment").strings().mapNotNull { name -> Equipment.entries.find { it.name == name } }.toSet(),
             exactFinish = o.getBoolean("exactFinish"),
             referee = o.getBoolean("referee"),
         ),

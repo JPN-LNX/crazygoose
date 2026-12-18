@@ -97,7 +97,7 @@ class Game private constructor(
     fun exerciseDone() {
         val current = phase as? Phase.DoExercise ?: return
         val doers = if (current.everyone) players.indices.toList() else listOf(current.player)
-        doers.forEach { credit(it) }
+        doers.forEach { credit(it, current.exercise) }
         endTurn(current.player, replay = current.replay)
     }
 
@@ -124,8 +124,8 @@ class Game private constructor(
     fun duelResult(opponent: Int, winner: Int?) {
         val current = phase as? Phase.Duel ?: return
         if (opponent == current.player || opponent !in players.indices) return
-        credit(current.player)
-        credit(opponent)
+        credit(current.player, current.exercise)
+        credit(opponent, current.exercise)
         if (winner == current.player || winner == opponent) {
             positions[winner] = target(positions[winner], 1).first
             if (positions[winner] == board.last) {
@@ -138,7 +138,7 @@ class Game private constructor(
 
     fun prisonResult(challengeDone: Boolean) {
         val current = phase as? Phase.Prison ?: return
-        if (challengeDone) credit(current.player) else skipNext[current.player] = true
+        if (challengeDone) credit(current.player, current.exercise) else skipNext[current.player] = true
         endTurn(current.player, replay = false)
     }
 
@@ -151,9 +151,9 @@ class Game private constructor(
         phase = when (val cell = board[positions[p]]) {
             CellType.EXERCICE -> Phase.DoExercise(p, picker.pick(player.ageGroup), cell)
             CellType.OIE -> Phase.DoExercise(p, picker.pick(player.ageGroup), cell, replay = true)
-            CellType.DEFI_COLLECTIF -> Phase.DoExercise(p, picker.pick(youngest()), cell, everyone = true)
+            CellType.DEFI_COLLECTIF -> Phase.DoExercise(p, picker.pick(youngest(), Mode.COLLECTIF, players.size), cell, everyone = true)
             CellType.JOKER -> Phase.ChooseJoker(p, picker.pickSeveral(player.ageGroup, 3))
-            CellType.DUEL -> Phase.Duel(p, picker.pick(youngest()))
+            CellType.DUEL -> Phase.Duel(p, picker.pick(youngest(), Mode.DUEL, 2))
             CellType.PRISON -> Phase.Prison(p, picker.pick(player.ageGroup))
             CellType.BONUS -> {
                 val steps = random.nextInt(2, 5)
@@ -177,9 +177,9 @@ class Game private constructor(
         return if (settings.exactFinish) (board.last - (raw - board.last)) to true else board.last to false
     }
 
-    private fun credit(p: Int) {
+    private fun credit(p: Int, exercise: Exercise) {
         val s = stats[p]
-        stats[p] = s.copy(exercises = s.exercises + 1, activeSeconds = s.activeSeconds + players[p].level.seconds)
+        stats[p] = s.copy(exercises = s.exercises + 1, activeSeconds = s.activeSeconds + exercise.secondsFor(players[p].level))
     }
 
     private fun youngest(): AgeGroup = players.minOf { it.ageGroup }

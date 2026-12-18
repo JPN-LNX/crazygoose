@@ -2,7 +2,10 @@ package com.jpn.crazygoose.game
 
 import kotlin.random.Random
 
-/** Tire des exercices réalisables avec le matériel coché et adaptés à l'âge, en évitant les répétitions récentes. */
+/**
+ * Tire des exercices réalisables avec le matériel coché, adaptés à l'âge, au type de case et au nombre de joueurs,
+ * en évitant les répétitions récentes.
+ */
 class ExercisePicker(
     private val pool: List<Exercise>,
     equipment: Set<Equipment>,
@@ -11,15 +14,24 @@ class ExercisePicker(
     private val available = equipment + Equipment.AUCUN
     private val recent = ArrayDeque<String>()
 
-    fun candidates(youngest: AgeGroup): List<Exercise> {
-        val matching = pool.filter { it.equipment in available && it.minAge <= youngest }
-        return matching.ifEmpty { pool.filter { it.equipment == Equipment.AUCUN && it.minAge == AgeGroup.AGE_3_5 } }
+    /**
+     * Fiches possibles pour [mode] avec [players] joueurs. S'il n'y a aucun jeu de duel ou collectif possible,
+     * on se rabat sur les exercices individuels, que tout le monde fait alors ensemble.
+     */
+    fun candidates(youngest: AgeGroup, mode: Mode = Mode.SOLO, players: Int = 1): List<Exercise> {
+        val matching = pool.filter {
+            mode in it.modes && it.minPlayers <= players && available.containsAll(it.equipment) && it.minAge <= youngest
+        }
+        if (matching.isNotEmpty()) return matching
+        if (mode != Mode.SOLO) return candidates(youngest, Mode.SOLO, players)
+        return pool.filter { Mode.SOLO in it.modes && it.equipment.isEmpty() && it.minAge == AgeGroup.AGE_3_5 }
     }
 
-    fun pick(youngest: AgeGroup): Exercise = pickSeveral(youngest, 1).first()
+    fun pick(youngest: AgeGroup, mode: Mode = Mode.SOLO, players: Int = 1): Exercise =
+        pickSeveral(youngest, 1, mode, players).first()
 
-    fun pickSeveral(youngest: AgeGroup, count: Int): List<Exercise> {
-        val all = candidates(youngest)
+    fun pickSeveral(youngest: AgeGroup, count: Int, mode: Mode = Mode.SOLO, players: Int = 1): List<Exercise> {
+        val all = candidates(youngest, mode, players)
         val fresh = all.filter { it.id !in recent }.shuffled(random)
         val stale = all.filter { it.id in recent }.shuffled(random)
         val picked = (fresh + stale).take(count)

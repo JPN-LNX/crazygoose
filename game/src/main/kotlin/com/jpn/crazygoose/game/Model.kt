@@ -32,9 +32,19 @@ enum class Equipment(val label: String) {
     FRISBEE("Frisbee"),
     ELASTIQUE("Élastique de résistance"),
     BANC("Banc ou chaise"),
-    CRAIE("Craie"),
     RAQUETTES("Raquettes et balle"),
-    COUSSIN("Coussin"),
+    FOULARD("Foulards ou chiffons"),
+    CUILLERE("Cuillères"),
+    BALLON_MOUSSE("Ballon en mousse"),
+    BANDEAU("Bandeau pour les yeux"),
+    BOULES("Boules ou balles de jardin"),
+}
+
+/** Qui joue : le joueur seul, deux joueurs face à face, ou tout le monde. */
+enum class Mode(val label: String) {
+    SOLO("Individuel"),
+    DUEL("Duel"),
+    COLLECTIF("Collectif"),
 }
 
 enum class Category(val label: String) {
@@ -44,22 +54,31 @@ enum class Category(val label: String) {
     EQUILIBRE("Équilibre"),
     COORDINATION("Coordination"),
     ADRESSE("Adresse"),
+    JEU("Jeu"),
 }
 
 /**
- * Un exercice de la bibliothèque. Tous les exercices sont chronométrés selon le niveau du joueur ;
- * quand [baseReps] est renseigné, un nombre de répétitions s'affiche en plus.
+ * Un exercice ou un jeu de la bibliothèque. Les exercices sont chronométrés selon le niveau du joueur ;
+ * quand [baseReps] est renseigné, un nombre de répétitions s'affiche en plus. Un jeu peut avoir sa
+ * propre durée ([seconds]). [modes] dit sur quelles cases il peut sortir, [equipment] tout le matériel
+ * qu'il demande, et [minPlayers] le nombre de joueurs qu'il faut au moins.
  */
 data class Exercise(
     val id: String,
     val name: String,
     val instruction: String,
     val category: Category,
-    val equipment: Equipment = Equipment.AUCUN,
+    val equipment: Set<Equipment> = emptySet(),
     val minAge: AgeGroup = AgeGroup.AGE_3_5,
     val baseReps: Int? = null,
+    val modes: Set<Mode> = setOf(Mode.SOLO),
+    val minPlayers: Int = 1,
+    val seconds: Int? = null,
 ) {
     fun repsFor(level: Level): Int? = baseReps?.let(level::reps)
+    fun secondsFor(level: Level): Int = seconds ?: level.seconds
+    val equipmentLabel: String
+        get() = if (equipment.isEmpty()) Equipment.AUCUN.label else equipment.joinToString(", ") { it.label }
 }
 
 data class Player(
@@ -77,10 +96,10 @@ enum class CellType(val label: String, val description: String) {
     BONUS("Bonus", "Avance de 2 à 4 cases."),
     RECUL("Recul", "Recule de 2 à 4 cases."),
     PRISON("Prison", "Fais le défi de sortie ou passe ton prochain tour."),
-    DEFI_COLLECTIF("Défi collectif", "Tout le monde fait l'exercice en même temps."),
+    DEFI_COLLECTIF("Défi collectif", "Tout le monde joue ensemble à un jeu collectif."),
     PAUSE_EAU("Pause eau", "Tout le monde boit un verre d'eau et souffle 30 secondes."),
     JOKER("Joker", "Choisis ton exercice parmi trois."),
-    DUEL("Duel", "Défie un joueur : le premier qui termine avance d'une case."),
+    DUEL("Duel", "Défie un joueur : le gagnant avance d'une case."),
     ARRIVEE("Arrivée", "Le premier joueur arrivé ici gagne."),
 }
 

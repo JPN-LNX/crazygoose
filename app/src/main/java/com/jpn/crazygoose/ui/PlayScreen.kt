@@ -147,7 +147,7 @@ private fun PhasePanel(game: Game, phase: Phase, speech: Speech, act: (() -> Uni
                     Text("Prison", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Défi de sortie, sinon tu passes ton prochain tour.", fontSize = 18.sp)
                     ExerciseCard(phase.exercise, player.level, speech)
-                    CountdownTimer(player.level.seconds, key = phase)
+                    CountdownTimer(phase.exercise.secondsFor(player.level), key = phase)
                     BigButton("Défi fait, je sors !") { act { game.prisonResult(true) } }
                     SecondaryButton("Je passe mon prochain tour") { act { game.prisonResult(false) } }
                 }
@@ -171,10 +171,10 @@ private fun ExercisePanel(game: Game, phase: Phase.DoExercise, speech: Speech, a
         phase.exercise.baseReps?.let { base ->
             Text(game.players.joinToString(" · ") { "${it.name} : ${it.level.reps(base)}" }, fontSize = 17.sp)
         }
-        CountdownTimer(Level.INTERMEDIAIRE.seconds, key = phase)
+        CountdownTimer(phase.exercise.secondsFor(Level.INTERMEDIAIRE), key = phase)
     } else {
         ExerciseCard(phase.exercise, player.level, speech)
-        CountdownTimer(player.level.seconds, key = phase)
+        CountdownTimer(phase.exercise.secondsFor(player.level), key = phase)
     }
     BigButton("Terminé") { act { game.exerciseDone() } }
     if (game.settings.referee && !phase.everyone) {
@@ -188,7 +188,7 @@ private fun ExerciseCard(exercise: Exercise, level: Level?, speech: Speech) {
         Text(exercise.name, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
         if (level != null) exercise.repsFor(level)?.let { Text("$it répétitions", fontSize = 24.sp, fontWeight = FontWeight.Bold) }
         Text(exercise.instruction, fontSize = 19.sp)
-        Text("${exercise.category.label} · ${exercise.equipment.label}", fontSize = 15.sp)
+        Text("${exercise.category.label} · ${exercise.equipmentLabel}", fontSize = 15.sp)
         SecondaryButton("Écouter la consigne") { speech.say("${exercise.name}. ${exercise.instruction}") }
     }
 }
@@ -209,12 +209,12 @@ private fun DuelPanel(game: Game, phase: Phase.Duel, speech: Speech, act: (() ->
         }
         return
     }
-    Text("${game.players[me].name} contre ${game.players[other].name} : le premier qui termine avance d'une case.", fontSize = 18.sp)
+    Text("${game.players[me].name} contre ${game.players[other].name} : le gagnant avance d'une case.", fontSize = 18.sp)
     ExerciseCard(phase.exercise, null, speech)
     phase.exercise.baseReps?.let { base ->
         Text(listOf(me, other).joinToString(" · ") { "${game.players[it].name} : ${game.players[it].level.reps(base)}" }, fontSize = 17.sp)
     }
-    Text("Qui a fini en premier ?", fontWeight = FontWeight.Bold)
+    Text("Qui a gagné ?", fontWeight = FontWeight.Bold)
     BigButton(game.players[me].name) { act { game.duelResult(other, me) } }
     BigButton(game.players[other].name) { act { game.duelResult(other, other) } }
     SecondaryButton("Égalité") { act { game.duelResult(other, null) } }

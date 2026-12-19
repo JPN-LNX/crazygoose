@@ -41,6 +41,8 @@ enum class Equipment(val label: String) {
     BOUTEILLES("Bouteilles d'eau"),
     GOBELETS("Gobelets"),
     EPONGE("Éponge"),
+    PINCES("Pinces à linge et ficelle"),
+    SERVIETTES("Serviettes"),
 }
 
 /** Qui joue : le joueur seul, deux joueurs face à face, ou tout le monde. */

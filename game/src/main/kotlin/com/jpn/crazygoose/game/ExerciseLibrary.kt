@@ -27,9 +27,11 @@ import com.jpn.crazygoose.game.Equipment.EPONGE
 import com.jpn.crazygoose.game.Equipment.FOULARD
 import com.jpn.crazygoose.game.Equipment.FRISBEE
 import com.jpn.crazygoose.game.Equipment.GOBELETS
+import com.jpn.crazygoose.game.Equipment.PINCES
 import com.jpn.crazygoose.game.Equipment.PLOTS
 import com.jpn.crazygoose.game.Equipment.RAQUETTES
 import com.jpn.crazygoose.game.Equipment.SEAU
+import com.jpn.crazygoose.game.Equipment.SERVIETTES
 import com.jpn.crazygoose.game.Equipment.TRAMPOLINE
 import com.jpn.crazygoose.game.Mode.COLLECTIF
 import com.jpn.crazygoose.game.Mode.DUEL
@@ -38,7 +40,7 @@ private const val TOUCHER = " On attrape d'une tape légère sur le bras ou le d
 
 /**
  * Bibliothèque validée par JPN (avis des 18 et 19 décembre 2026) : 52 exercices individuels, 25 jeux à plusieurs
- * et 7 épreuves d'aventure.
+ * et 11 épreuves d'aventure.
  * Exclus d'office : sauts depuis une hauteur et contact physique, sauf la tape légère des jeux de poursuite.
  */
 object ExerciseLibrary {
@@ -55,7 +57,8 @@ object ExerciseLibrary {
 
     private fun aventure(
         id: String, name: String, rule: String, modes: Set<Mode>, minAge: AgeGroup, seconds: Int, vararg equipment: Equipment,
-    ) = game(id, name, rule, modes, minAge, 2, seconds, *equipment, category = AVENTURE)
+        minPlayers: Int = 2,
+    ) = game(id, name, rule, modes, minAge, minPlayers, seconds, *equipment, category = AVENTURE)
 
     private val duel = setOf(DUEL)
     private val collectif = setOf(COLLECTIF)
@@ -156,6 +159,10 @@ object ExerciseLibrary {
         aventure("parcours-puzzle", "Le parcours et le puzzle", "Faire un aller-retour en courant pour rapporter une à une les pièces d'un puzzle simple (un dessin découpé en 6 morceaux), puis le reconstituer. Le premier qui finit gagne.", duelOuCollectif, AGE_3_5, 180),
         aventure("tresor-eponge", "Le trésor à l'éponge", "Remplir une bouteille avec l'eau d'un seau en la transportant avec une éponge. La première équipe qui atteint le trait gagne.", collectif, AGE_3_5, 240, SEAU, EPONGE, BOUTEILLES),
         aventure("guide-aveugle", "Le guide et l'aveugle", "Par deux : l'un a les yeux bandés et ramasse des objets posés au sol, l'autre le guide seulement à la voix. L'équipe qui ramasse le plus d'objets gagne.", collectif, AGE_6_9, 180, BANDEAU),
+        aventure("chaine-balles", "La chaîne de balles", "En ligne, bras dans le dos, on fait passer la balle de main en main jusqu'au bout de la ligne, puis on revient. Si elle tombe, on repart du début. Deux équipes : la plus rapide gagne ; seul contre le chrono sinon.", collectif, AGE_6_9, 180, BALLON, minPlayers = 3),
+        aventure("pinces-linge", "La pince à linge", "Avec une seule main, accroche le plus de pinces à linge possible sur une ficelle tendue, en 30 secondes. Le meilleur total gagne.", duelOuCollectif, AGE_3_5, 120, PINCES),
+        aventure("planche-endurance", "L'épreuve de la planche", "Tous en position de gainage sur les avant-bras, le corps bien droit. Le dernier qui pose les genoux gagne.", duelOuCollectif, AGE_6_9, 180),
+        aventure("radeau", "Le radeau", "Toute l'équipe traverse le jardin en restant sur deux serviettes : on avance la serviette libre devant soi, on monte dessus, et on recommence. Qui pose un pied dans l'herbe fait repartir l'équipe. Deux équipes : la plus rapide gagne.", collectif, AGE_6_9, 240, SERVIETTES),
     )
 
     val base: List<Exercise> = exercises + games + adventures

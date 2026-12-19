@@ -226,7 +226,7 @@ class GameTest {
     fun libraryIdsAreUniqueAndEveryCellTypeHasAPool() {
         val all = ExerciseLibrary.base
         assertEquals(all.size, all.distinctBy { it.id }.size)
-        assertEquals(84, all.size)
+        assertEquals(88, all.size)
         Mode.entries.forEach { mode -> assertTrue(all.any { mode in it.modes && it.equipment.isEmpty() }) }
     }
 

@@ -17,6 +17,7 @@ import com.jpn.crazygoose.game.Equipment.BALLON_MOUSSE
 import com.jpn.crazygoose.game.Equipment.BANC
 import com.jpn.crazygoose.game.Equipment.BANDEAU
 import com.jpn.crazygoose.game.Equipment.BATON
+import com.jpn.crazygoose.game.Equipment.BILLES
 import com.jpn.crazygoose.game.Equipment.BOULES
 import com.jpn.crazygoose.game.Equipment.BOUTEILLES
 import com.jpn.crazygoose.game.Equipment.CERCEAU
@@ -27,6 +28,7 @@ import com.jpn.crazygoose.game.Equipment.EPONGE
 import com.jpn.crazygoose.game.Equipment.FOULARD
 import com.jpn.crazygoose.game.Equipment.FRISBEE
 import com.jpn.crazygoose.game.Equipment.GOBELETS
+import com.jpn.crazygoose.game.Equipment.GROSSE_CORDE
 import com.jpn.crazygoose.game.Equipment.PINCES
 import com.jpn.crazygoose.game.Equipment.PLOTS
 import com.jpn.crazygoose.game.Equipment.RAQUETTES
@@ -40,7 +42,7 @@ private const val TOUCHER = " On attrape d'une tape légère sur le bras ou le d
 
 /**
  * Bibliothèque validée par JPN (avis des 18 et 19 décembre 2026) : 52 exercices individuels, 25 jeux à plusieurs
- * et 11 épreuves d'aventure.
+ * et 14 épreuves d'aventure.
  * Exclus d'office : sauts depuis une hauteur et contact physique, sauf la tape légère des jeux de poursuite.
  */
 object ExerciseLibrary {
@@ -163,6 +165,9 @@ object ExerciseLibrary {
         aventure("pinces-linge", "La pince à linge", "Avec une seule main, accroche le plus de pinces à linge possible sur une ficelle tendue, en 30 secondes. Le meilleur total gagne.", duelOuCollectif, AGE_3_5, 120, PINCES),
         aventure("planche-endurance", "L'épreuve de la planche", "Tous en position de gainage sur les avant-bras, le corps bien droit. Le dernier qui pose les genoux gagne.", duelOuCollectif, AGE_6_9, 180),
         aventure("radeau", "Le radeau", "Toute l'équipe traverse le jardin en restant sur deux serviettes : on avance la serviette libre devant soi, on monte dessus, et on recommence. Qui pose un pied dans l'herbe fait repartir l'équipe. Deux équipes : la plus rapide gagne.", collectif, AGE_6_9, 240, SERVIETTES),
+        aventure("baton-tombe", "Le bâton qui tombe", "Tiens un bâton ou un balai debout, lâche-le, fais un tour sur toi-même et rattrape-le avant qu'il touche le sol. Celui qui réussit le plus de fois gagne.", duelOuCollectif, AGE_6_9, 120, BATON),
+        aventure("billes-pieds", "Les billes aux pieds", "À faire à l'intérieur, pieds nus sur un tapis : ramasse les billes avec les orteils et dépose-les dans un bol. Le plus de billes en 1 minute gagne.", duelOuCollectif, AGE_6_9, 120, BILLES),
+        aventure("tir-corde", "Le tir à la corde", "Deux équipes tirent chacune d'un côté de la corde, sur l'herbe. L'équipe qui fait passer le milieu de la corde dans son camp gagne. On ne s'enroule jamais la corde autour de la main et on ne lâche pas d'un coup.", collectif, AGE_6_9, 120, GROSSE_CORDE, minPlayers = 4),
     )
 
     val base: List<Exercise> = exercises + games + adventures

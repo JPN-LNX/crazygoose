@@ -314,6 +314,19 @@ class GameTest {
     }
 
     @Test
+    fun indoorOptionKeepsOnlyIndoorFriendlyCards() {
+        val all = Equipment.entries.toSet()
+        val inside = ExercisePicker(ExerciseLibrary.base, all, Random(2), indoor = true)
+        val outside = ExercisePicker(ExerciseLibrary.base, all, Random(2), indoor = false)
+        Mode.entries.forEach { mode ->
+            val indoorCards = inside.candidates(AgeGroup.ADULTE, mode, 6)
+            assertTrue(indoorCards.isNotEmpty() && indoorCards.all { it.place != Place.DEHORS && mode in it.modes })
+            assertTrue(outside.candidates(AgeGroup.ADULTE, mode, 6).none { it.place == Place.DEDANS })
+        }
+        assertTrue(inside.candidates(AgeGroup.ADULTE, Mode.DUEL, 2).any { it.id == "billes-pieds" })
+    }
+
+    @Test
     fun aCollectiveGameCreditsItsOwnDuration() {
         val tag = ExerciseLibrary.games.first { it.id == "cache-cache" }
         val game = Game.resume(

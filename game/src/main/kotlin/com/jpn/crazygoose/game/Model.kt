@@ -47,6 +47,9 @@ enum class Equipment(val label: String) {
     GROSSE_CORDE("Grosse corde (tir à la corde)"),
 }
 
+/** Où l'on peut faire une fiche : partout, seulement dehors, ou seulement à l'intérieur. */
+enum class Place { PARTOUT, DEHORS, DEDANS }
+
 /** Qui joue : le joueur seul, deux joueurs face à face, ou tout le monde. */
 enum class Mode(val label: String) {
     SOLO("Individuel"),
@@ -83,6 +86,7 @@ data class Exercise(
     val modes: Set<Mode> = setOf(Mode.SOLO),
     val minPlayers: Int = 1,
     val seconds: Int? = null,
+    val place: Place = Place.PARTOUT,
 ) {
     fun repsFor(level: Level): Int? = baseReps?.let(level::reps)
     fun secondsFor(level: Level): Int = seconds ?: level.seconds
@@ -132,6 +136,8 @@ data class GameSettings(
     val exactFinish: Boolean = true,
     /** Un arbitre désigné peut déclarer un exercice non fait. */
     val referee: Boolean = false,
+    /** On joue à l'intérieur : seules sortent les fiches faisables dedans. */
+    val indoor: Boolean = false,
 )
 
 data class PlayerStats(val exercises: Int = 0, val activeSeconds: Int = 0)

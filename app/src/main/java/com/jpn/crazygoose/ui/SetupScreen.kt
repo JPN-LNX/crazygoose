@@ -35,6 +35,7 @@ fun SetupScreen(
     val equipment = remember { mutableStateListOf(Equipment.AUCUN) }
     var exactFinish by remember { mutableStateOf(true) }
     var referee by remember { mutableStateOf(false) }
+    var indoor by remember { mutableStateOf(false) }
 
     ScreenScaffold("Nouvelle partie", onBack = onBack) {
         SectionTitle("Qui joue ? (2 à 10 joueurs)")
@@ -64,10 +65,11 @@ fun SetupScreen(
         SectionTitle("Options")
         Option("Arrivée exacte : il faut tomber pile sur la dernière case", exactFinish) { exactFinish = it }
         Option("Un arbitre peut déclarer un exercice non fait", referee) { referee = it }
+        Option("On joue à l'intérieur : seuls les jeux adaptés sortent", indoor) { indoor = it }
 
         val chosen = players.filter { it.id in selected }
         BigButton("C'est parti !", enabled = chosen.size in 2..10) {
-            onStart(chosen, GameSettings(length, equipment.toSet(), exactFinish, referee))
+            onStart(chosen, GameSettings(length, equipment.toSet(), exactFinish, referee, indoor))
         }
     }
 }

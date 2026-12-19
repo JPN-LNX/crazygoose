@@ -46,16 +46,35 @@ private const val TOUCHER = " On attrape d'une tape légère sur le bras ou le d
  * Exclus d'office : sauts depuis une hauteur et contact physique, sauf la tape légère des jeux de poursuite.
  */
 object ExerciseLibrary {
+    /** Fiches qui demandent de l'espace, de l'eau, un arbre ou des lancers : elles ne sortent pas à l'intérieur. */
+    private val outdoorOnly = setOf(
+        "tour-jardin", "dribbles", "tirs-cible", "passes-mur", "conduite", "trampoline", "demi-tours", "corde",
+        "corde-pied", "transport-eau", "slalom", "sprints", "frisbee",
+        "echanges", "attrape-queue", "beret", "soleil", "course-crabes", "relais-seau", "passe-a-dix", "joueur-cible",
+        "forteresse", "toro", "horloge", "balle-assise", "colin-maillard", "petanque", "chat-perche", "chat-glace",
+        "epervier", "minuit-bergerie", "chandelle",
+        "gobelet-main", "parcours-combattant", "parcours-puzzle", "tresor-eponge", "radeau", "tir-corde",
+    )
+
+    /** Fiches prévues pour l'intérieur seulement. */
+    private val indoorOnly = setOf("billes-pieds")
+
+    private fun placeOf(id: String) = when (id) {
+        in outdoorOnly -> Place.DEHORS
+        in indoorOnly -> Place.DEDANS
+        else -> Place.PARTOUT
+    }
+
     private fun ex(
         id: String, name: String, instruction: String, category: Category, minAge: AgeGroup,
         reps: Int? = null, vararg equipment: Equipment,
-    ) = Exercise(id, name, instruction, category, equipment.toSet(), minAge, reps)
+    ) = Exercise(id, name, instruction, category, equipment.toSet(), minAge, reps, place = placeOf(id))
 
     private fun game(
         id: String, name: String, rule: String, modes: Set<Mode>, minAge: AgeGroup,
         minPlayers: Int, seconds: Int, vararg equipment: Equipment,
         category: Category = JEU,
-    ) = Exercise(id, name, rule, category, equipment.toSet(), minAge, modes = modes, minPlayers = minPlayers, seconds = seconds)
+    ) = Exercise(id, name, rule, category, equipment.toSet(), minAge, modes = modes, minPlayers = minPlayers, seconds = seconds, place = placeOf(id))
 
     private fun aventure(
         id: String, name: String, rule: String, modes: Set<Mode>, minAge: AgeGroup, seconds: Int, vararg equipment: Equipment,

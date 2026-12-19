@@ -10,7 +10,9 @@ class ExercisePicker(
     private val pool: List<Exercise>,
     equipment: Set<Equipment>,
     private val random: Random,
+    indoor: Boolean = false,
 ) {
+    private val excludedPlace = if (indoor) Place.DEHORS else Place.DEDANS
     private val available = equipment + Equipment.AUCUN
     private val recent = ArrayDeque<String>()
 
@@ -20,11 +22,11 @@ class ExercisePicker(
      */
     fun candidates(youngest: AgeGroup, mode: Mode = Mode.SOLO, players: Int = 1): List<Exercise> {
         val matching = pool.filter {
-            mode in it.modes && it.minPlayers <= players && available.containsAll(it.equipment) && it.minAge <= youngest
+            it.place != excludedPlace && mode in it.modes && it.minPlayers <= players && available.containsAll(it.equipment) && it.minAge <= youngest
         }
         if (matching.isNotEmpty()) return matching
         if (mode != Mode.SOLO) return candidates(youngest, Mode.SOLO, players)
-        return pool.filter { Mode.SOLO in it.modes && it.equipment.isEmpty() && it.minAge == AgeGroup.AGE_3_5 }
+        return pool.filter { Mode.SOLO in it.modes && it.equipment.isEmpty() && it.minAge == AgeGroup.AGE_3_5 && it.place != excludedPlace }
     }
 
     fun pick(youngest: AgeGroup, mode: Mode = Mode.SOLO, players: Int = 1): Exercise =

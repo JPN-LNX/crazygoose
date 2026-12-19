@@ -109,6 +109,7 @@ class Store(context: Context) {
         .put("equipment", JSONArray(s.settings.equipment.map { it.name }))
         .put("exactFinish", s.settings.exactFinish)
         .put("referee", s.settings.referee)
+        .put("indoor", s.settings.indoor)
         .put("positions", JSONArray(s.positions))
         .put("skipNext", JSONArray(s.skipNext))
         .put("current", s.current)
@@ -123,6 +124,7 @@ class Store(context: Context) {
             equipment = o.getJSONArray("equipment").strings().mapNotNull { name -> Equipment.entries.find { it.name == name } }.toSet(),
             exactFinish = o.getBoolean("exactFinish"),
             referee = o.getBoolean("referee"),
+            indoor = o.optBoolean("indoor", false),
         ),
         positions = o.getJSONArray("positions").let { a -> List(a.length()) { a.getInt(it) } },
         skipNext = o.getJSONArray("skipNext").let { a -> List(a.length()) { a.getBoolean(it) } },

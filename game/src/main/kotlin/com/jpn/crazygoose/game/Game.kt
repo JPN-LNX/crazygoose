@@ -64,7 +64,7 @@ class Game private constructor(
     private val random: Random,
     pool: List<Exercise>,
 ) {
-    private val picker = ExercisePicker(pool, settings.equipment, random)
+    private val picker = ExercisePicker(pool, settings.equipment, random, settings.indoor)
 
     var phase: Phase = Phase.AwaitRoll(current)
         private set

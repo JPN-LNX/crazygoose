@@ -181,6 +181,12 @@ private fun RulesScreen(onBack: () -> Unit) {
         CellType.entries.filter { it != CellType.DEPART && it != CellType.EXERCICE }.forEach {
             Text("${it.label} : ${it.description}", fontSize = 17.sp)
         }
+        Text("Le bouclier", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            "Le gagnant d'une épreuve d'aventure reçoit un bouclier. Il le protège une fois d'une case Recul ou Prison. " +
+                "On ne peut avoir qu'un bouclier à la fois.",
+            fontSize = 17.sp,
+        )
     }
 }
 

@@ -38,6 +38,9 @@ enum class Equipment(val label: String) {
     BALLON_MOUSSE("Ballon en mousse"),
     BANDEAU("Bandeau pour les yeux"),
     BOULES("Boules ou balles de jardin"),
+    BOUTEILLES("Bouteilles d'eau"),
+    GOBELETS("Gobelets"),
+    EPONGE("Éponge"),
 }
 
 /** Qui joue : le joueur seul, deux joueurs face à face, ou tout le monde. */
@@ -55,6 +58,8 @@ enum class Category(val label: String) {
     COORDINATION("Coordination"),
     ADRESSE("Adresse"),
     JEU("Jeu"),
+    /** Épreuve d'aventure : son gagnant reçoit un bouclier. */
+    AVENTURE("Épreuve d'aventure"),
 }
 
 /**
@@ -94,8 +99,8 @@ enum class CellType(val label: String, val description: String) {
     EXERCICE("Exercice", "Fais l'exercice tiré au sort."),
     OIE("L'Oie", "Fais l'exercice, puis relance le dé."),
     BONUS("Bonus", "Avance de 2 à 4 cases."),
-    RECUL("Recul", "Recule de 2 à 4 cases."),
-    PRISON("Prison", "Fais le défi de sortie ou passe ton prochain tour."),
+    RECUL("Recul", "Recule de 2 à 4 cases, sauf si tu as un bouclier."),
+    PRISON("Prison", "Fais le défi de sortie ou passe ton prochain tour, sauf si tu as un bouclier."),
     DEFI_COLLECTIF("Défi collectif", "Tout le monde joue ensemble à un jeu collectif."),
     PAUSE_EAU("Pause eau", "Tout le monde boit un verre d'eau et souffle 30 secondes."),
     JOKER("Joker", "Choisis ton exercice parmi trois."),

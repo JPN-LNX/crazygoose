@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jpn.crazygoose.game.Category
 import com.jpn.crazygoose.game.CellType
 import com.jpn.crazygoose.game.Exercise
 import com.jpn.crazygoose.game.Game
@@ -129,6 +130,9 @@ private fun PhasePanel(game: Game, phase: Phase, speech: Speech, act: (() -> Uni
                         Text("L'Oie : relance le dé !", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                     Text("Case ${game.position(phase.player)} sur ${game.board.last}", fontSize = 17.sp)
+                    if (game.hasShield(phase.player)) {
+                        Text("🛡️ Bouclier : il te protège de la prochaine case Recul ou Prison.", fontSize = 17.sp)
+                    }
                     BigButton("Lancer le dé") { act { game.roll() } }
                 }
                 is Phase.DoExercise -> ExercisePanel(game, phase, speech, act)
@@ -176,7 +180,13 @@ private fun ExercisePanel(game: Game, phase: Phase.DoExercise, speech: Speech, a
         ExerciseCard(phase.exercise, player.level, speech)
         CountdownTimer(phase.exercise.secondsFor(player.level), key = phase)
     }
-    BigButton("Terminé") { act { game.exerciseDone() } }
+    if (phase.everyone && phase.exercise.category == Category.AVENTURE) {
+        Text("Qui a gagné l'épreuve ? Il reçoit un bouclier.", fontWeight = FontWeight.Bold)
+        game.players.forEachIndexed { i, p -> BigButton(p.name) { act { game.exerciseDone(winner = i) } } }
+        SecondaryButton("Personne") { act { game.exerciseDone() } }
+    } else {
+        BigButton("Terminé") { act { game.exerciseDone() } }
+    }
     if (game.settings.referee && !phase.everyone) {
         SecondaryButton("Arbitre : exercice non fait (recule d'une case)") { act { game.exerciseNotDone() } }
     }
@@ -214,6 +224,7 @@ private fun DuelPanel(game: Game, phase: Phase.Duel, speech: Speech, act: (() ->
     phase.exercise.baseReps?.let { base ->
         Text(listOf(me, other).joinToString(" · ") { "${game.players[it].name} : ${game.players[it].level.reps(base)}" }, fontSize = 17.sp)
     }
+    if (phase.exercise.category == Category.AVENTURE) Text("Épreuve d'aventure : le gagnant reçoit aussi un bouclier.", fontSize = 17.sp)
     Text("Qui a gagné ?", fontWeight = FontWeight.Bold)
     BigButton(game.players[me].name) { act { game.duelResult(other, me) } }
     BigButton(game.players[other].name) { act { game.duelResult(other, other) } }

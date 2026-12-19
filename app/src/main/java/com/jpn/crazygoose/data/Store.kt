@@ -112,6 +112,7 @@ class Store(context: Context) {
         .put("positions", JSONArray(s.positions))
         .put("skipNext", JSONArray(s.skipNext))
         .put("current", s.current)
+        .put("shields", JSONArray(s.shields))
         .put("stats", JSONArray(s.stats.map { JSONObject().put("exercises", it.exercises).put("activeSeconds", it.activeSeconds) }))
 
     private fun snapshotFrom(o: JSONObject) = GameSnapshot(
@@ -127,6 +128,8 @@ class Store(context: Context) {
         skipNext = o.getJSONArray("skipNext").let { a -> List(a.length()) { a.getBoolean(it) } },
         current = o.getInt("current"),
         stats = o.getJSONArray("stats").objects().map { PlayerStats(it.getInt("exercises"), it.getInt("activeSeconds")) },
+        shields = o.optJSONArray("shields")?.let { a -> List(a.length()) { a.getBoolean(it) } }
+            ?: List(o.getJSONArray("players").length()) { false },
     )
 
     private fun JSONArray.objects(): List<JSONObject> = List(length()) { getJSONObject(it) }

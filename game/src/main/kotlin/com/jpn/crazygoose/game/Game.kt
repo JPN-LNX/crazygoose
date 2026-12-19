@@ -44,6 +44,8 @@ data class GameSnapshot(
     val skipNext: List<Boolean>,
     val current: Int,
     val stats: List<PlayerStats>,
+    /** Boucliers gagnés aux épreuves d'aventure, pas encore utilisés. */
+    val shields: List<Boolean> = List(players.size) { false },
 )
 
 /**
@@ -57,6 +59,7 @@ class Game private constructor(
     private val positions: IntArray,
     private val skipNext: BooleanArray,
     private val stats: Array<PlayerStats>,
+    private val shields: BooleanArray,
     current: Int,
     private val random: Random,
     pool: List<Exercise>,
@@ -72,6 +75,7 @@ class Game private constructor(
     fun position(player: Int): Int = positions[player]
     fun skipsNextTurn(player: Int): Boolean = skipNext[player]
     fun stats(player: Int): PlayerStats = stats[player]
+    fun hasShield(player: Int): Boolean = shields[player]
 
     /** Classement : position décroissante, puis exercices faits. */
     fun ranking(): List<Int> = players.indices.sortedWith(
@@ -80,7 +84,7 @@ class Game private constructor(
 
     fun snapshot(): GameSnapshot? {
         val awaiting = phase as? Phase.AwaitRoll ?: return null
-        return GameSnapshot(board, players, settings, positions.toList(), skipNext.toList(), awaiting.player, stats.toList())
+        return GameSnapshot(board, players, settings, positions.toList(), skipNext.toList(), awaiting.player, stats.toList(), shields.toList())
     }
 
     fun roll(dice: Int = random.nextInt(1, 7)): Int? {
@@ -94,10 +98,12 @@ class Game private constructor(
         return dice
     }
 
-    fun exerciseDone() {
+    /** [winner] : pour une épreuve d'aventure faite par tout le monde, le joueur qui l'a gagnée (il reçoit un bouclier). */
+    fun exerciseDone(winner: Int? = null) {
         val current = phase as? Phase.DoExercise ?: return
         val doers = if (current.everyone) players.indices.toList() else listOf(current.player)
         doers.forEach { credit(it, current.exercise) }
+        if (current.everyone) awardShield(winner, current.exercise)
         endTurn(current.player, replay = current.replay)
     }
 
@@ -127,6 +133,7 @@ class Game private constructor(
         credit(current.player, current.exercise)
         credit(opponent, current.exercise)
         if (winner == current.player || winner == opponent) {
+            awardShield(winner, current.exercise)
             positions[winner] = target(positions[winner], 1).first
             if (positions[winner] == board.last) {
                 phase = Phase.Finished(winner)
@@ -154,14 +161,18 @@ class Game private constructor(
             CellType.DEFI_COLLECTIF -> Phase.DoExercise(p, picker.pick(youngest(), Mode.COLLECTIF, players.size), cell, everyone = true)
             CellType.JOKER -> Phase.ChooseJoker(p, picker.pickSeveral(player.ageGroup, 3))
             CellType.DUEL -> Phase.Duel(p, picker.pick(youngest(), Mode.DUEL, 2))
-            CellType.PRISON -> Phase.Prison(p, picker.pick(player.ageGroup))
+            CellType.PRISON ->
+                if (useShield(p)) Phase.Notice(p, cell, "Bouclier utilisé : ${player.name} évite la prison !")
+                else Phase.Prison(p, picker.pick(player.ageGroup))
             CellType.BONUS -> {
                 val steps = random.nextInt(2, 5)
                 positions[p] = target(positions[p], steps).first
                 if (positions[p] == board.last) Phase.Finished(p)
                 else Phase.Notice(p, cell, "${player.name} avance de $steps cases.")
             }
-            CellType.RECUL -> {
+            CellType.RECUL -> if (useShield(p)) {
+                Phase.Notice(p, cell, "Bouclier utilisé : ${player.name} ne recule pas !")
+            } else {
                 val steps = random.nextInt(2, 5)
                 positions[p] = maxOf(0, positions[p] - steps)
                 Phase.Notice(p, cell, "${player.name} recule de $steps cases.")
@@ -180,6 +191,17 @@ class Game private constructor(
     private fun credit(p: Int, exercise: Exercise) {
         val s = stats[p]
         stats[p] = s.copy(exercises = s.exercises + 1, activeSeconds = s.activeSeconds + exercise.secondsFor(players[p].level))
+    }
+
+    /** Le gagnant d'une épreuve d'aventure reçoit un bouclier (un seul à la fois). */
+    private fun awardShield(winner: Int?, exercise: Exercise) {
+        if (exercise.category == Category.AVENTURE && winner != null && winner in players.indices) shields[winner] = true
+    }
+
+    private fun useShield(p: Int): Boolean {
+        if (!shields[p]) return false
+        shields[p] = false
+        return true
     }
 
     private fun youngest(): AgeGroup = players.minOf { it.ageGroup }
@@ -214,6 +236,7 @@ class Game private constructor(
                 board, players, settings,
                 IntArray(players.size), BooleanArray(players.size),
                 Array(players.size) { PlayerStats() },
+                BooleanArray(players.size),
                 0, random, pool,
             )
         }
@@ -222,7 +245,7 @@ class Game private constructor(
             Game(
                 snapshot.board, snapshot.players, snapshot.settings,
                 snapshot.positions.toIntArray(), snapshot.skipNext.toBooleanArray(),
-                snapshot.stats.toTypedArray(), snapshot.current, random, pool,
+                snapshot.stats.toTypedArray(), snapshot.shields.toBooleanArray(), snapshot.current, random, pool,
             )
     }
 }

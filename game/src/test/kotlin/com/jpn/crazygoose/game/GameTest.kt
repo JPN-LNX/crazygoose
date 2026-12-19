@@ -226,7 +226,7 @@ class GameTest {
     fun libraryIdsAreUniqueAndEveryCellTypeHasAPool() {
         val all = ExerciseLibrary.base
         assertEquals(all.size, all.distinctBy { it.id }.size)
-        assertEquals(77, all.size)
+        assertEquals(84, all.size)
         Mode.entries.forEach { mode -> assertTrue(all.any { mode in it.modes && it.equipment.isEmpty() }) }
     }
 
@@ -251,6 +251,66 @@ class GameTest {
         val soloOnly = ExerciseLibrary.exercises
         val picker = ExercisePicker(soloOnly, emptySet(), Random(1))
         assertTrue(picker.candidates(AgeGroup.ADULTE, Mode.DUEL, 2).all { Mode.SOLO in it.modes })
+    }
+
+    private fun adventureGame(cells: List<CellType>, id: String = "cigogne") = Game.resume(
+        GameSnapshot(Board(cells), listOf(alice, bob, chloe), GameSettings(),
+            listOf(0, 0, 0), listOf(false, false, false), 0, List(3) { PlayerStats() }),
+        Random(1), pool = ExerciseLibrary.exercises + ExerciseLibrary.adventures.filter { it.id == id },
+    )
+
+    @Test
+    fun collectiveAdventureWinnerGetsAShieldThatBlocksTheNextSetback() {
+        val game = adventureGame(board(5 to CellType.DEFI_COLLECTIF, 9 to CellType.RECUL))
+        game.roll(5)
+        assertEquals(Category.AVENTURE, (game.phase as Phase.DoExercise).exercise.category)
+        game.exerciseDone(winner = 1)
+        assertTrue(game.hasShield(1))
+        assertFalse(game.hasShield(0))
+        game.roll(6) // Bob se retrouve en 6
+        game.exerciseDone()
+        game.roll(1) // Chloé
+        game.exerciseDone()
+        game.roll(1) // Alice en 6
+        game.exerciseDone()
+        game.roll(3) // Bob arrive sur le Recul en 9
+        assertTrue(game.phase is Phase.Notice)
+        assertEquals(9, game.position(1))
+        assertFalse(game.hasShield(1))
+    }
+
+    @Test
+    fun duelAdventureWinnerGetsAShieldThatAvoidsPrison() {
+        val game = adventureGame(board(3 to CellType.DUEL, 5 to CellType.PRISON))
+        game.roll(3)
+        assertEquals(Category.AVENTURE, (game.phase as Phase.Duel).exercise.category)
+        game.duelResult(opponent = 1, winner = 0)
+        assertTrue(game.hasShield(0))
+        game.roll(1); game.exerciseDone()
+        game.roll(1); game.exerciseDone()
+        game.roll(1) // Alice : 4 -> 5, la prison
+        assertTrue(game.phase is Phase.Notice)
+        assertFalse(game.hasShield(0))
+        game.acknowledge()
+        assertFalse(game.skipsNextTurn(0))
+    }
+
+    @Test
+    fun anOrdinaryGameGivesNoShieldAndShieldsSurviveASnapshot() {
+        val game = adventureGame(board(5 to CellType.DEFI_COLLECTIF))
+        game.roll(5)
+        game.exerciseDone(winner = 2)
+        val resumed = Game.resume(game.snapshot()!!)
+        assertTrue(resumed.hasShield(2))
+
+        val plain = Game.resume(
+            GameSnapshot(Board(board(5 to CellType.DEFI_COLLECTIF)), listOf(alice, bob, chloe), GameSettings(),
+                listOf(0, 0, 0), listOf(false, false, false), 0, List(3) { PlayerStats() }),
+            Random(1), pool = ExerciseLibrary.games,
+        )
+        plain.roll(5)
+        plain.exerciseDone(winner = 2)
+        assertFalse(plain.hasShield(2))
     }
 
     @Test

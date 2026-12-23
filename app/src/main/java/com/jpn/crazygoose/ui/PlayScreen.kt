@@ -116,6 +116,7 @@ private fun TopBar(game: Game, phase: Phase, onQuit: () -> Unit) {
 private fun PhasePanel(game: Game, phase: Phase, speech: Speech, act: (() -> Unit) -> Unit, onQuit: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Mascot(humeurPour(game, phase), height = 120, modifier = Modifier.align(Alignment.CenterHorizontally))
             game.lastMove?.takeIf { phase !is Phase.AwaitRoll || it.player != phase.player }?.let { move ->
                 val who = game.players[move.player].name
                 val cell = game.board[move.to]

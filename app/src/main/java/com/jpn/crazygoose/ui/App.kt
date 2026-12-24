@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -157,6 +158,7 @@ private fun HomeScreen(
     onSettings: () -> Unit,
 ) {
     ScreenScaffold("Crazy Goose") {
+        Mascot(Humeur.PRETE, height = 180, modifier = Modifier.align(Alignment.CenterHorizontally))
         Text("Le jeu de l'oie qui fait bouger toute la famille.", fontSize = 18.sp)
         Spacer(Modifier.height(8.dp))
         BigButton("Nouvelle partie", onClick = onNewGame)

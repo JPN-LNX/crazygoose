@@ -44,8 +44,6 @@ import com.jpn.crazygoose.game.GameSnapshot
 import com.jpn.crazygoose.game.Level
 import com.jpn.crazygoose.game.Phase
 
-private val CellInk = Color(0xFF1D2318)
-
 @Composable
 fun PlayScreen(
     game: Game,
@@ -115,49 +113,52 @@ private fun TopBar(game: Game, phase: Phase, onQuit: () -> Unit) {
 @Composable
 private fun PhasePanel(game: Game, phase: Phase, speech: Speech, act: (() -> Unit) -> Unit, onQuit: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Mascot(humeurPour(game, phase), height = 120, modifier = Modifier.align(Alignment.CenterHorizontally))
-            game.lastMove?.takeIf { phase !is Phase.AwaitRoll || it.player != phase.player }?.let { move ->
-                val who = game.players[move.player].name
-                val cell = game.board[move.to]
-                Text(
-                    "$who a fait ${move.dice} : case ${move.to}, ${cell.label}" + if (move.bounced) " (rebond sur l'arrivée)" else "",
-                    fontSize = 16.sp,
-                )
-            }
-            when (phase) {
-                is Phase.AwaitRoll -> {
-                    if (game.lastMove?.player == phase.player && game.board[game.position(phase.player)] == CellType.OIE) {
-                        Text("L'Oie : relance le dé !", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Box {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Mascot(humeurPour(game, phase), height = 120, modifier = Modifier.align(Alignment.CenterHorizontally))
+                game.lastMove?.takeIf { phase !is Phase.AwaitRoll || it.player != phase.player }?.let { move ->
+                    val who = game.players[move.player].name
+                    val cell = game.board[move.to]
+                    Text(
+                        "$who a fait ${move.dice} : case ${move.to}, ${cell.label}" + if (move.bounced) " (rebond sur l'arrivée)" else "",
+                        fontSize = 16.sp,
+                    )
+                }
+                when (phase) {
+                    is Phase.AwaitRoll -> {
+                        if (game.lastMove?.player == phase.player && game.board[game.position(phase.player)] == CellType.OIE) {
+                            Text("L'Oie : relance le dé !", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text("Case ${game.position(phase.player)} sur ${game.board.last}", fontSize = 17.sp)
+                        if (game.hasShield(phase.player)) {
+                            Text("🛡️ Bouclier : il te protège de la prochaine case Recul ou Prison.", fontSize = 17.sp)
+                        }
+                        BigButton("Lancer le dé") { act { game.roll() } }
                     }
-                    Text("Case ${game.position(phase.player)} sur ${game.board.last}", fontSize = 17.sp)
-                    if (game.hasShield(phase.player)) {
-                        Text("🛡️ Bouclier : il te protège de la prochaine case Recul ou Prison.", fontSize = 17.sp)
+                    is Phase.DoExercise -> ExercisePanel(game, phase, speech, act)
+                    is Phase.Notice -> {
+                        Text(phase.cell.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(phase.message, fontSize = 20.sp)
+                        BigButton("OK") { act { game.acknowledge() } }
                     }
-                    BigButton("Lancer le dé") { act { game.roll() } }
+                    is Phase.ChooseJoker -> {
+                        Text("Joker : choisis ton exercice", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        phase.options.forEach { ex -> SecondaryButton(ex.name) { act { game.chooseJoker(ex) } } }
+                    }
+                    is Phase.Duel -> DuelPanel(game, phase, speech, act)
+                    is Phase.Prison -> {
+                        val player = game.players[phase.player]
+                        Text("Prison", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Défi de sortie, sinon tu passes ton prochain tour.", fontSize = 18.sp)
+                        FlipIn(phase) { ExerciseCard(phase.exercise, player.level, speech) }
+                        CountdownTimer(phase.exercise.secondsFor(player.level), key = phase)
+                        BigButton("Défi fait, je sors !") { act { game.prisonResult(true) } }
+                        SecondaryButton("Je passe mon prochain tour") { act { game.prisonResult(false) } }
+                    }
+                    is Phase.Finished -> FinishedPanel(game, onQuit)
                 }
-                is Phase.DoExercise -> ExercisePanel(game, phase, speech, act)
-                is Phase.Notice -> {
-                    Text(phase.cell.label, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(phase.message, fontSize = 20.sp)
-                    BigButton("OK") { act { game.acknowledge() } }
-                }
-                is Phase.ChooseJoker -> {
-                    Text("Joker : choisis ton exercice", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    phase.options.forEach { ex -> SecondaryButton(ex.name) { act { game.chooseJoker(ex) } } }
-                }
-                is Phase.Duel -> DuelPanel(game, phase, speech, act)
-                is Phase.Prison -> {
-                    val player = game.players[phase.player]
-                    Text("Prison", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Défi de sortie, sinon tu passes ton prochain tour.", fontSize = 18.sp)
-                    ExerciseCard(phase.exercise, player.level, speech)
-                    CountdownTimer(phase.exercise.secondsFor(player.level), key = phase)
-                    BigButton("Défi fait, je sors !") { act { game.prisonResult(true) } }
-                    SecondaryButton("Je passe mon prochain tour") { act { game.prisonResult(false) } }
-                }
-                is Phase.Finished -> FinishedPanel(game, onQuit)
             }
+            if (phase is Phase.Notice) CellEffect(phase.cell, key = phase, modifier = Modifier.matchParentSize())
         }
     }
 }
@@ -172,13 +173,13 @@ private fun ExercisePanel(game: Game, phase: Phase.DoExercise, speech: Speech, a
     }
     Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     if (phase.everyone) {
-        ExerciseCard(phase.exercise, null, speech)
+        FlipIn(phase) { ExerciseCard(phase.exercise, null, speech) }
         phase.exercise.baseReps?.let { base ->
             Text(game.players.joinToString(" · ") { "${it.name} : ${it.level.reps(base)}" }, fontSize = 17.sp)
         }
         CountdownTimer(phase.exercise.secondsFor(Level.INTERMEDIAIRE), key = phase)
     } else {
-        ExerciseCard(phase.exercise, player.level, speech)
+        FlipIn(phase) { ExerciseCard(phase.exercise, player.level, speech) }
         CountdownTimer(phase.exercise.secondsFor(player.level), key = phase)
     }
     if (phase.everyone && phase.exercise.category == Category.AVENTURE) {
@@ -221,7 +222,7 @@ private fun DuelPanel(game: Game, phase: Phase.Duel, speech: Speech, act: (() ->
         return
     }
     Text("${game.players[me].name} contre ${game.players[other].name} : le gagnant avance d'une case.", fontSize = 18.sp)
-    ExerciseCard(phase.exercise, null, speech)
+    FlipIn(phase) { ExerciseCard(phase.exercise, null, speech) }
     phase.exercise.baseReps?.let { base ->
         Text(listOf(me, other).joinToString(" · ") { "${game.players[it].name} : ${game.players[it].level.reps(base)}" }, fontSize = 17.sp)
     }
@@ -250,52 +251,4 @@ private fun ColumnScope.FinishedPanel(game: Game, onQuit: () -> Unit) {
     val champion = game.players.indices.maxByOrNull { game.stats(it).exercises }
     champion?.let { Text("Badge « Infatigable » : ${game.players[it].name}, le plus d'exercices faits.", fontSize = 17.sp) }
     BigButton("Retour à l'accueil", onClick = onQuit)
-}
-
-/** Plateau en serpentin : les rangées alternent de gauche à droite puis de droite à gauche. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun BoardView(game: Game, version: Int) {
-    version.let { }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = (maxWidth / 64.dp).toInt().coerceIn(6, 10)
-        val cells = game.board.cells.indices.toList()
-        val rows = cells.chunked(columns)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            rows.forEachIndexed { r, row ->
-                val ordered = if (r % 2 == 0) row else row.reversed()
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // Les cases manquantes de la dernière rangée gardent l'alignement.
-                    val padding = columns - row.size
-                    if (r % 2 == 1) repeat(padding) { Box(Modifier.weight(1f)) }
-                    ordered.forEach { index ->
-                        val type = game.board[index]
-                        val here = game.players.indices.filter { game.position(it) == index }
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .background(cellColor(type), RoundedCornerShape(8.dp))
-                                .border(1.dp, CellInk.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-                                .padding(3.dp),
-                        ) {
-                            Text("$index", fontSize = 10.sp, color = CellInk, modifier = Modifier.align(Alignment.TopStart))
-                            Text(
-                                cellSymbol(type),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = CellInk,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.align(Alignment.Center),
-                            )
-                            FlowRow(Modifier.align(Alignment.BottomCenter)) {
-                                here.forEach { Pawn(game.players[it], size = 14) }
-                            }
-                        }
-                    }
-                    if (r % 2 == 0) repeat(padding) { Box(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
 }

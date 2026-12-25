@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré depuis design/cases/prison.svg : modifiez le SVG puis relancez design/mascotte/outils/generer.sh -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M16 22 V16 C16 6 32 6 32 16 V22" />
+    <path
+        android:fillColor="#FFFFD43B"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M14 21h20a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-20a4 4 0 0 1 -4 -4v-13a4 4 0 0 1 4 -4Z" />
+    <path
+        android:fillColor="#FF1F2A44"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M21.5 29a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M24 31 V36" />
+</vector>

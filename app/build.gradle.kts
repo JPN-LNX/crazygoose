@@ -12,11 +12,29 @@ android {
         applicationId = "com.jpn.crazygoose"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    // Clé de signature stable : un nouvel APK s'installe par-dessus l'ancien sans désinstaller.
+    // Le dépôt est public, la clé n'y est donc pas : copiez-la dans signature/ (ignoré par git)
+    // depuis le dossier du projet. Sans elle, Gradle signe avec la clé de debug de la machine.
+    val stableKey = rootProject.file("signature/crazygoose-debug.keystore")
+    signingConfigs {
+        if (stableKey.exists()) {
+            create("stable") {
+                storeFile = stableKey
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfigs.findByName("stable")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
         }

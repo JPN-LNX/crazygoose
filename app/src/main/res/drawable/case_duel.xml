@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré depuis design/cases/duel.svg : modifiez le SVG puis relancez design/mascotte/outils/generer.sh -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFD43B"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M24 3 L28 14 L39 8 L34 19 L45 23 L34 28 L39 39 L28 33 L24 45 L20 33 L9 39 L14 28 L3 23 L14 19 L9 8 L20 14 Z" />
+    <path
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M14.5 18 L18.5 30 L22.5 18 M33 19.5 C31.5 17.5 26 17.2 26 20.7 C26 24.2 33.2 23.2 33.2 27 C33.2 30.6 27.2 31 25.4 28.6" />
+</vector>

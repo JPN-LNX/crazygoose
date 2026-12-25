@@ -1,11 +1,13 @@
 package com.jpn.crazygoose.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.jpn.crazygoose.R
 import com.jpn.crazygoose.game.CellType
 
 // Ambiance sportive et dynamique : orange vif, vert pelouse, bleu ciel, lisibles en plein soleil.
@@ -42,32 +44,41 @@ val PawnColors = listOf(
 
 fun pawnColor(index: Int): Color = PawnColors[index.mod(PawnColors.size)]
 
+/** Trait sombre des cases et des pictos, le même que celui de Zoé. */
+val CellInk = Color(0xFF1F2A44)
+
+/** Couleur franche de chaque case : on reconnaît le type de case de loin. */
 fun cellColor(type: CellType): Color = when (type) {
-    CellType.DEPART, CellType.ARRIVEE -> Color(0xFF2F8A3B)
-    CellType.EXERCICE -> Color(0xFFDDE7D0)
-    CellType.OIE -> Color(0xFFFFE082)
-    CellType.BONUS -> Color(0xFFA5D6A7)
-    CellType.RECUL -> Color(0xFFFFAB91)
-    CellType.PRISON -> Color(0xFFB0BEC5)
-    CellType.DEFI_COLLECTIF -> Color(0xFFFFCC80)
-    CellType.PAUSE_EAU -> Color(0xFF81D4FA)
-    CellType.JOKER -> Color(0xFFCE93D8)
-    CellType.DUEL -> Color(0xFFEF9A9A)
+    CellType.DEPART -> Color(0xFF3DBE5A)
+    CellType.ARRIVEE -> Color(0xFFFFC93C)
+    CellType.EXERCICE -> Color(0xFFFFF6E0)
+    CellType.OIE -> Color(0xFFFFE14D)
+    CellType.BONUS -> Color(0xFF8BE06A)
+    CellType.RECUL -> Color(0xFFFF8A65)
+    CellType.PRISON -> Color(0xFFA9B4C6)
+    CellType.DEFI_COLLECTIF -> Color(0xFFFFA94D)
+    CellType.PAUSE_EAU -> Color(0xFF55C8F5)
+    CellType.JOKER -> Color(0xFFC49BFF)
+    CellType.DUEL -> Color(0xFFFF6B86)
 }
 
-/** Pictogramme court affiché sur la case. */
-fun cellSymbol(type: CellType): String = when (type) {
-    CellType.DEPART -> "GO"
-    CellType.ARRIVEE -> "★"
-    CellType.EXERCICE -> ""
-    CellType.OIE -> "Oie"
-    CellType.BONUS -> "+"
-    CellType.RECUL -> "−"
-    CellType.PRISON -> "#"
-    CellType.DEFI_COLLECTIF -> "Tous"
-    CellType.PAUSE_EAU -> "Eau"
-    CellType.JOKER -> "?"
-    CellType.DUEL -> "VS"
+/**
+ * Dessin affiché sur la case. Les pictos viennent des SVG de design/cases ; Zoé occupe les cases de l'Oie
+ * et l'arrivée. Pour retoucher un picto, modifiez le SVG puis lancez design/mascotte/outils/generer.sh.
+ */
+@DrawableRes
+fun cellIcon(type: CellType): Int = when (type) {
+    CellType.DEPART -> R.drawable.case_depart
+    CellType.ARRIVEE -> R.drawable.zoe_victoire
+    CellType.EXERCICE -> R.drawable.case_exercice
+    CellType.OIE -> R.drawable.zoe_prete
+    CellType.BONUS -> R.drawable.case_bonus
+    CellType.RECUL -> R.drawable.case_recul
+    CellType.PRISON -> R.drawable.case_prison
+    CellType.DEFI_COLLECTIF -> R.drawable.case_tous
+    CellType.PAUSE_EAU -> R.drawable.case_eau
+    CellType.JOKER -> R.drawable.case_joker
+    CellType.DUEL -> R.drawable.case_duel
 }
 
 @Composable

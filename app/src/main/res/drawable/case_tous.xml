@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré depuis design/cases/tous.svg : modifiez le SVG puis relancez design/mascotte/outils/generer.sh -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4 42 C4 32 17 31 18 36 M44 42 C44 32 31 31 30 36" />
+    <path
+        android:fillColor="#FFFF8A1F"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M13 42 C13 30 35 30 35 42 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.5 22a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30.5 22a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0Z" />
+    <path
+        android:fillColor="#FFFFD43B"
+        android:strokeColor="#FF1F2A44"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17 19a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" />
+</vector>

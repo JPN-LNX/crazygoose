@@ -128,7 +128,7 @@ def main(src, dst):
     # Taille par défaut sur l'écran : 160 dp au plus, l'écran la redimensionne de toute façon.
     k = min(1.0, 160 / max(vw, vh))
     head = ('<?xml version="1.0" encoding="utf-8"?>\n'
-            f"<!-- Généré depuis design/mascotte/{src.split('/')[-1]} : modifiez le SVG puis relancez design/mascotte/outils/generer.sh -->\n"
+            f"<!-- Généré depuis {src} : modifiez le SVG puis relancez design/mascotte/outils/generer.sh -->\n"
             '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
             f'    android:width="{num(round(vw * k))}dp"\n    android:height="{num(round(vh * k))}dp"\n'
             f'    android:viewportWidth="{num(vw)}"\n    android:viewportHeight="{num(vh)}">\n')
